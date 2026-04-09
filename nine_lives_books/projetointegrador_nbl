@@ -1,0 +1,88 @@
+CREATE DATABASE NineLiveBooks;
+ 
+CREATE TABLE book_titles(
+title_id VARCHAR (7) PRIMARY KEY,
+title VARCHAR (255) NOT NULL,
+author VARCHAR (255) NOT NULL,
+iSBN VARCHAR (20) NOT NULL UNIQUE,
+pages INT NOT NULL,
+book_type CHAR (3) NOT NULL
+CHECK (book_type IN ('PB', 'TPB', 'HB')) ,
+book_approx_weight DECIMAL (6,2) NOT NULL,
+publisher VARCHAR (255) NOT NULL,
+publication_year INT NOT NULL,
+book_language VARCHAR (50) NOT NULL,
+genre VARCHAR (100) NOT NULL,
+title_book_created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+title_book_updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+book_description TEXT NOT NULL,
+book_image LONGBLOB
+);
+ 
+CREATE TABLE book (
+    book_id VARCHAR (7) PRIMARY KEY,
+    price DECIMAL (10,2) NOT NULL,
+    book_condition ENUM ('NEW', 'VERY GOOD', 'GOOD','ACCEPTABLE') NOT NULL,
+    book_status ENUM ('AVAILABLE', 'SOLD', 'UNAVAILABEL') NOT NULL,
+    reason_status VARCHAR (100) NULL,
+    defected_notes TEXT NOT NULL,
+    add_to_inventory_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    book_created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    book_updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    title_id_in_book VARCHAR (7),
+    FOREIGN KEY (title_id_in_book)
+        REFERENCES book_titles(title_id)
+);
+ 
+CREATE TABLE bundle (
+bundle_id VARCHAR (7) PRIMARY KEY,
+bundle_name VARCHAR (255) NOT NULL,
+bundle_status VARCHAR (20) NOT NULL,
+bundle_theme VARCHAR (255) NOT NULL,
+bundle_price DECIMAL (10,2) NOT NULL,
+bundle_approx_weight DECIMAL (10,2) NOT NULL,
+bundle_created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+bundle_updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+bundle_image LONGBLOB
+);
+ 
+CREATE TABLE usuario(
+user_id PRIMARY KEY AUTO_INCREMENT,
+user_name VARCHAR (255) NOT NULL,
+user_email VARCHAR (255) NOT NULL UNIQUE,
+user_role VARCHAR (20) NOT NULL,
+user_password_hash VARCHAR (255) NOT NULL,
+user_created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+ 
+CREATE TABLE inventory(
+inventory_log_id VARCHAR (7) PRIMARY KEY,
+entity_type VARCHAR (50) NOT NULL,
+entity_id  VARCHAR (7) NOT NULL,
+inventory_action VARCHAR (50) NOT NULL,
+old_value  TEXT NOT NULL,
+new_value  TEXT NOT NULL,
+book_id_in_inventory VARCHAR (7),
+title_id_in_inventory VARCHAR (7),
+user_id_in_inventory VARCHAR (7),
+bundle_id_in_inventory VARCHAR (7),
+FOREIGN KEY (book_id_in_inventory)
+        REFERENCES book(book_id),
+ FOREIGN KEY (title_id_in_inventory)
+        REFERENCES book_titles(title_id),
+ FOREIGN KEY (user_id_in_inventory)
+        REFERENCES usuario(user_id),
+ FOREIGN KEY (bundle_id_in_inventory)
+        REFERENCES bundle (bundle_id)
+);
+ 
+CREATE TABLE bundle_book(
+    bundle_id_in_bundle_book VARCHAR (7),
+    book_id_in_bundle_book VARCHAR (7),
+    PRIMARY KEY (bundle_id_in_bundle_book, book_id_in_bundle_book),
+        FOREIGN KEY (book_id_in_bundle_book)
+        REFERENCES book(book_id),
+    FOREIGN KEY (bundle_id_in_bundle_book)
+    REFERENCES bundle (bundle_id)
+);
+ 

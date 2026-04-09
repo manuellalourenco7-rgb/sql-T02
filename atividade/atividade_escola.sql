@@ -1,9 +1,9 @@
-CREATE DATABASE escola;
+CREATE DATABASE atividade_escola;
 CREATE TABLE pessoa_instrutora(
     codinstrutor INT PRIMARY KEY AUTO_INCREMENT,
-    nome VARCHAR (200)NOT NULL,
+    nomeinstrutor VARCHAR (200)NOT NULL,
     endereco VARCHAR(500),
-    telefone INT
+    telefone VARCHAR (20)
 
 );
 
@@ -16,26 +16,30 @@ CREATE TABLE pessoa_estudante(
     codestudante INT PRIMARY KEY AUTO_INCREMENT,
     nome VARCHAR (200) NOT NULL,
     endereco VARCHAR (500) NOT NULL,
-    telefone INT NOT NULL
+    telefone VARCHAR(20)
 );
 
 CREATE TABLE lecionar(
-    coddisciplina INT NOT NULL,
     codinstrutor INT NOT NULL,
-    PRIMARY KEY (coddisciplina, codinstrutor),
-    FOREIGN KEY (coddisciplina) 
-        REFERENCES disciplina(codigo),
-    FOREIGN KEY (codinstrutor) 
-        REFERENCES pessoa_instrutora (codigo)
-);
+    coddisciplina INT NOT NULL,
+    PRIMARY KEY (codinstrutor, coddisciplina),
+    CONSTRAINT fk_lecionar_instrutor
+        FOREIGN KEY (codigoinstrutor) 
+            REFERENCES pessoa_instrutora (codigo),
+    CONSTRAINT fk_lecionar_disciplina        
+        FOREIGN KEY (codigodisciplina) 
+            REFERENCES disciplina(codigo)
+) ENGINE=InnoDB;
 
 CREATE TABLE cursar (
-    coddisciplina INT NOT NULL,
     codestudante INT NOT NULL,
-    PRIMARY KEY (coddisciplina, codestudante),
-    FOREIGN KEY (coddisciplina) 
-        REFERENCES disciplina(codigo),
-    FOREIGN KEY (codestudante) 
-        REFERENCES pessoa_estudante(codigo)
-);
+    coddisciplina INT NOT NULL,
+    PRIMARY KEY (codestudante, coddisciplina),
+    CONSTRAINT fk_cursar_estudante
+        FOREIGN KEY (codigoestudante) 
+            REFERENCES pessoa_estudante(codigo),
+    CONSTRAINT fk_cursar_disciplina       
+        FOREIGN KEY (codigodisciplina) 
+            REFERENCES disciplina(codigo)
+) ENGINE=InnoDB;
 
